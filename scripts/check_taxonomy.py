@@ -58,10 +58,10 @@ def main():
     for name in ('release-drafter.yml', 'release-drafter-pre-v1.yml'):
         check_drafter(ROOT / '.github' / name)
     workflow = read_yaml(ROOT / '.github/workflows/title.yml')
-    label = workflow['jobs']['label']
-    assert label['steps'][0]['with']['config-name'] == 'azohra/.github:release-drafter.yml@main', \
+    label, = (s for s in workflow['jobs']['title']['steps'] if '/autolabeler@' in s['uses'])
+    assert label['with']['config-name'] == 'azohra/.github:release-drafter.yml@main', \
         'The shared label config must resolve to its provider across repository owners'
-    assert 'needs' not in workflow['jobs']['title'], 'Labeling must not gate title validation'
+    assert label['continue-on-error'] is True, 'Labeling must not gate title validation'
     contract = json.loads((ROOT / 'shared-workflows.json').read_text())['title']
     assert contract['path'] == '.github/workflows/conventional-pr.yml'
     caller = read_yaml(ROOT / contract['path'])
