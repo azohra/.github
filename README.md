@@ -24,7 +24,9 @@ existing title, label and release rules implement these defaults.
 
 `release-draft.yml` keeps one draft release listing what is unreleased, grouped by the labels the title check wrote. It titles releases `<repository> v<version>`, reads its rules from `release-drafter.yml` here, and takes `pre_v1: true` for a repository whose breaking changes should advance the minor version.
 
-`dependabot-merge.yml` turns on GitHub's auto-merge, squashing, for a patch or minor Dependabot update; a major waits for a person. The required checks still gate the merge. It runs on `pull_request_target` and checks nothing out, reads the update's type from Dependabot's signed commit, acts only while that is the pull request's one commit and turns auto-merge off again when anyone else pushes, and acts as the Azohra Bosun app by default with a token limited to the calling repository's contents, pull requests and workflow files, so the merge starts the workflows on `main` that a merge by `GITHUB_TOKEN` would not. The caller passes `BOSUN_PRIVATE_KEY`, which with the `BOSUN_CLIENT_ID` variable lives in the calling repository's `automation` environment, deployable from `main` only, because the key reaches every repository Bosun is installed in:
+`dependabot-merge.yml` turns on GitHub's auto-merge, squashing, for a patch or minor Dependabot update; a major waits for a person. The required checks still gate the merge. It runs on `pull_request_target` and checks nothing out, reads the update's type from Dependabot's signed commit, acts only while that is the pull request's one commit and turns auto-merge off again when anyone else pushes, and acts as a GitHub App with a token limited to the calling repository's contents, pull requests and workflow files, so the merge starts the workflows on `main` that a merge by `GITHUB_TOKEN` would not.
+
+A repository with its own repository-scoped GitHub App stores that app's client ID as the `BOT_CLIENT_ID` variable and its private key as the `BOT_PRIVATE_KEY` secret in its `automation` environment, deployable from `main` only, and calls the workflow with no inputs, passing the key by name:
 
 ```yaml
 name: Dependabot auto-merge
@@ -44,10 +46,20 @@ jobs:
   merge:
     uses: azohra/.github/.github/workflows/dependabot-merge.yml@main
     secrets:
+      BOT_PRIVATE_KEY: ${{ secrets.BOT_PRIVATE_KEY }}
+```
+
+Where either is unset, the workflow falls back to the Azohra Bosun app's `BOSUN_CLIENT_ID` variable or `BOSUN_PRIVATE_KEY` secret. Those live in the same environment, because Bosun's key reaches every repository it is installed in. A Bosun caller passes that key instead:
+
+```yaml
+jobs:
+  merge:
+    uses: azohra/.github/.github/workflows/dependabot-merge.yml@main
+    secrets:
       BOSUN_PRIVATE_KEY: ${{ secrets.BOSUN_PRIVATE_KEY }}
 ```
 
-A repository with its own repository-scoped GitHub App stores that app's client ID variable and private key secret in its `main`-only `automation` environment and names both via `client_id_var` and `private_key_secret` (no `secrets:` block is needed because the job reads both from `automation`):
+A repository that stores its app under other names passes them as `client_id_var` and `private_key_secret`; a name that is set takes precedence over both defaults:
 
 ```yaml
 jobs:

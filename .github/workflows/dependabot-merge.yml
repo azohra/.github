@@ -4,21 +4,23 @@ on:
   workflow_call:
     inputs:
       client_id_var:
-        description: Name of the automation environment variable holding the GitHub App client ID.
+        description: Name of the automation environment variable holding the GitHub App client ID, tried before BOT_CLIENT_ID and BOSUN_CLIENT_ID.
         type: string
-        default: BOSUN_CLIENT_ID
+        default: ""
       private_key_secret:
-        description: Name of the automation environment secret holding the GitHub App private key.
+        description: Name of the automation environment secret holding the GitHub App private key, tried before BOT_PRIVATE_KEY and BOSUN_PRIVATE_KEY.
         type: string
-        default: BOSUN_PRIVATE_KEY
+        default: ""
     secrets:
+      BOT_PRIVATE_KEY:
+        required: false
       BOSUN_PRIVATE_KEY:
         required: false
 
 jobs:
   # A patch or minor update merges itself once the required checks pass; a
-  # major waits for a person. A GitHub App (Bosun by default) turns auto-merge
-  # on rather than the GITHUB_TOKEN, because a merge by the GITHUB_TOKEN starts
+  # major waits for a person. A GitHub App turns auto-merge on rather than the
+  # GITHUB_TOKEN, because a merge by the GITHUB_TOKEN starts
   # no workflow on main, so nothing would deploy after it.
   merge:
     name: Auto-merge
@@ -46,8 +48,8 @@ jobs:
       - id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars[inputs.client_id_var] }}
-          private-key: ${{ secrets[inputs.private_key_secret] }}
+          client-id: ${{ (inputs.client_id_var != '' && vars[inputs.client_id_var]) || vars.BOT_CLIENT_ID || vars.BOSUN_CLIENT_ID }}
+          private-key: ${{ (inputs.private_key_secret != '' && secrets[inputs.private_key_secret]) || secrets.BOT_PRIVATE_KEY || secrets.BOSUN_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
