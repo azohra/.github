@@ -59,15 +59,4 @@ jobs:
       BOSUN_PRIVATE_KEY: ${{ secrets.BOSUN_PRIVATE_KEY }}
 ```
 
-A repository that stores its app under other names passes them as `client_id_var` and `private_key_secret`; a name that is set takes precedence over both defaults:
-
-```yaml
-jobs:
-  merge:
-    uses: azohra/.github/.github/workflows/dependabot-merge.yml@main
-    with:
-      client_id_var: MY_APP_CLIENT_ID
-      private_key_secret: MY_APP_PRIVATE_KEY
-```
-
 This repository enables auto-merge for its own Dependabot updates through `.github/workflows/dependabot-auto-merge.yml`, which calls `./.github/workflows/dependabot-merge.yml`.
