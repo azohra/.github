@@ -59,9 +59,3 @@ jobs:
 ```
 
 This repository enables auto-merge for its own Dependabot updates through `.github/workflows/dependabot-auto-merge.yml`, which calls `./.github/workflows/dependabot-merge.yml`.
-
-`shared-workflows.json` declares the reference, pull request events and
-permissions of the two callers that have one fixed shape, the title caller and
-the Dependabot auto-merge caller, for policy audits. Reference drift is
-reported by the policy audit; there is no additional pull request check. The
-native required title result and the label step keep their existing roles.

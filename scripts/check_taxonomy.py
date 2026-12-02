@@ -62,13 +62,6 @@ def main():
     assert label['with']['config-name'] == 'azohra/.github:release-drafter.yml@main', \
         'The shared label config must resolve to its provider across repository owners'
     assert label['continue-on-error'] is True, 'Labeling must not gate title validation'
-    contract = json.loads((ROOT / 'shared-workflows.json').read_text())['title']
-    assert contract['path'] == '.github/workflows/conventional-pr.yml'
-    caller = read_yaml(ROOT / contract['path'])
-    assert caller['jobs']['title']['uses'] == './.github/workflows/title.yml'
-    caller['jobs']['title']['uses'] = 'azohra/.github/.github/workflows/title.yml@main'
-    assert {k: v for k, v in caller.items() if k != 'name'} == contract['workflow'], \
-        'The audit contract must match the shared title caller'
     print('taxonomy: changelog, draft and shared label configuration agree')
 
 
