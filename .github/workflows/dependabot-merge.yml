@@ -2,24 +2,31 @@ name: Dependabot auto-merge
 
 on:
   workflow_call:
+    inputs:
+      client_id_var:
+        description: Name of the automation environment variable holding the GitHub App client ID.
+        type: string
+        default: BOSUN_CLIENT_ID
     secrets:
       BOSUN_PRIVATE_KEY:
-        required: true
+        required: false
+      APP_PRIVATE_KEY:
+        required: false
 
 jobs:
   # A patch or minor update merges itself once the required checks pass; a
-  # major waits for a person. Bosun turns auto-merge on rather than the
-  # GITHUB_TOKEN, because a merge by the GITHUB_TOKEN starts no workflow on
-  # main, so nothing would deploy after it.
+  # major waits for a person. A GitHub App (Bosun by default) turns auto-merge
+  # on rather than the GITHUB_TOKEN, because a merge by the GITHUB_TOKEN starts
+  # no workflow on main, so nothing would deploy after it.
   merge:
     name: Auto-merge
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ${{ vars.SHARED_WORKFLOW_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
-    # Bosun's key mints a token for every repository Bosun is installed in, so
-    # it is held in an environment only main may use. The caller runs on
-    # pull_request_target, which runs main's workflow; nothing from the pull
-    # request is checked out.
+    # The app's key mints write tokens (for Bosun, across every repository it
+    # is installed in), so it is held in an environment only main may use. The
+    # caller runs on pull_request_target, which runs main's workflow; nothing
+    # from the pull request is checked out.
     environment:
       name: automation
       deployment: false
@@ -37,8 +44,8 @@ jobs:
       - id: token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          client-id: ${{ vars.BOSUN_CLIENT_ID }}
-          private-key: ${{ secrets.BOSUN_PRIVATE_KEY }}
+          client-id: ${{ vars[inputs.client_id_var] }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY || secrets.BOSUN_PRIVATE_KEY }}
           owner: ${{ github.repository_owner }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
