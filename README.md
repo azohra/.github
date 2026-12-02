@@ -47,7 +47,7 @@ jobs:
       BOSUN_PRIVATE_KEY: ${{ secrets.BOSUN_PRIVATE_KEY }}
 ```
 
-A repository with its own repository-scoped GitHub App stores that app's client ID variable and `APP_PRIVATE_KEY` secret in its `main`-only `automation` environment, names the variable with `client_id_var`, and passes `APP_PRIVATE_KEY`:
+A repository with its own repository-scoped GitHub App stores that app's client ID variable and private key secret in its `main`-only `automation` environment and names both via `client_id_var` and `private_key_secret` (no `secrets:` block is needed because the job reads both from `automation`):
 
 ```yaml
 jobs:
@@ -55,8 +55,7 @@ jobs:
     uses: azohra/.github/.github/workflows/dependabot-merge.yml@main
     with:
       client_id_var: MY_APP_CLIENT_ID
-    secrets:
-      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+      private_key_secret: MY_APP_PRIVATE_KEY
 ```
 
 This repository enables auto-merge for its own Dependabot updates through `.github/workflows/dependabot-auto-merge.yml`, which calls `./.github/workflows/dependabot-merge.yml`.
