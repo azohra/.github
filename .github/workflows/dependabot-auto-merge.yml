@@ -1,0 +1,15 @@
+name: Dependabot auto-merge
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  merge:
+    uses: ./.github/workflows/dependabot-merge.yml
+    secrets:
+      BOSUN_PRIVATE_KEY: ${{ secrets.BOSUN_PRIVATE_KEY }}
