@@ -2,7 +2,7 @@
 # refreshes it; publishing it creates the tag that runs the Release workflow.
 # The calling workflow supplies the release title: the repository name and tag.
 tag-template: 'v$RESOLVED_VERSION'
-change-template: '- $TITLE (#$NUMBER)'
+change-template: '- $CHANGE_TITLE ($CHANGE_REFERENCE)'
 change-title-escapes: '\<*_&'
 
 # Labels come from the Conventional title, one row per accepted type. cliff.toml
