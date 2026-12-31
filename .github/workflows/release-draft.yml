@@ -13,7 +13,7 @@ jobs:
   # writes when it attaches assets.
   draft:
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.SHARED_WORKFLOW_RUNNER || 'ubuntu-slim' }}
     timeout-minutes: 5
     permissions:
       contents: write

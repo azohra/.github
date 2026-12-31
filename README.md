@@ -10,7 +10,7 @@ jobs:
     uses: azohra/.github/.github/workflows/title.yml@main
 ```
 
-`title.yml` checks that a pull request title is a Conventional Commit line and labels the pull request with the type's label from the change table. The check reports as `title / Conventional PR title`, the name the fleet's rulesets require; labelling is a step of the same job that is allowed to fail, so it can never block a merge and costs no second billed minute. Callers grant it `pull-requests: write`. The job runs on `ubuntu-latest` unless the calling repository or its organization sets the `SHARED_WORKFLOW_RUNNER` variable to another runner label, such as an organization's larger runners. The labeler explicitly reads `azohra/.github:release-drafter.yml@main`, so callers in other accounts use the same change table.
+`title.yml` checks that a pull request title is a Conventional Commit line and labels the pull request with the type's label from the change table. The check reports as `title / Conventional PR title`, the name the fleet's rulesets require; labelling is a step of the same job that is allowed to fail, so it can never block a merge and costs no second billed minute. Callers grant it `pull-requests: write`. The job runs on `ubuntu-slim` unless the calling repository or its organization sets the `SHARED_WORKFLOW_RUNNER` variable to another runner label, such as an organization's larger runners. The labeler explicitly reads `azohra/.github:release-drafter.yml@main`, so callers in other accounts use the same change table.
 
 `cliff.toml` is the changelog configuration every repository's `mise run changelog` fetches from this repository's main. It files each Conventional type where the commit reference in the skills says it goes, and `mise run check` here proves the release-draft configuration files them the same way.
 
@@ -18,7 +18,9 @@ Dependabot uses `ci(deps)` for Actions, `fix(deps)` for runtime or unclassified
 dependencies, and `build(deps-dev)` for development dependencies where supported.
 Runtime refreshes are deliberately eligible for patch releases; routine updates
 keep their generated type. Separate production and development groups preserve
-that classification. Dependabot cannot infer breaking changes to a consuming
+that classification where a repository cuts versioned package releases; deployed
+application repositories may combine them into one minor-and-patch group.
+Dependabot cannot infer breaking changes to a consuming
 application; add breaking markers when its supported contract changes. The
 existing title, label and release rules implement these defaults.
 

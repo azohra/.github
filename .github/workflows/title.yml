@@ -6,7 +6,7 @@ on:
 jobs:
   title:
     name: Conventional PR title
-    runs-on: ${{ vars.SHARED_WORKFLOW_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.SHARED_WORKFLOW_RUNNER || 'ubuntu-slim' }}
     timeout-minutes: 5
     permissions:
       pull-requests: write
