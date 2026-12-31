@@ -16,7 +16,7 @@ jobs:
   merge:
     name: Auto-merge
     if: github.event.pull_request.user.login == 'dependabot[bot]'
-    runs-on: ${{ vars.SHARED_WORKFLOW_RUNNER || 'ubuntu-latest' }}
+    runs-on: ${{ vars.SHARED_WORKFLOW_RUNNER || 'ubuntu-slim' }}
     timeout-minutes: 5
     # The app's key mints write tokens (for Bosun, across every repository it
     # is installed in), so it is held in an environment only main may use. The
